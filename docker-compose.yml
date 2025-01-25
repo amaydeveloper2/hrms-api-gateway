@@ -1,0 +1,118 @@
+version: '3.8'
+
+services:
+  service-discovery:
+    image: service-discovery:latest # Replace with actual built image name
+    container_name: service-discovery
+    environment:
+      - EUREKA_SERVER_PORT=8762
+      - EUREKA_INSTANCE_IP_ADDRESS=172.28.5.10
+      - EUREKA_CLIENT_REGISTER_WITH_EUREKA=false
+    ports:
+      - "8762:8762"
+    networks:
+      delhi-network:
+        ipv4_address: 172.28.5.10
+
+  api-gateway:
+    image: api-gateway:latest # Replace with actual built image name
+    build:
+      context: E:\SpringBootProjectScaleDemo\ApiGateWay    # Path to the directory containing Dockerfile
+    container_name: api-gateway
+    environment:
+      - EUREKA_SERVER_URL=http://service-discovery:8762/eureka/
+      - JWT_SECRET=jLKS8fjskfSksl22LdfJKLp4LsdfksksA3vL12A!
+      - JWT_EXPIRATION=3600000
+      - SERVER_PORT=8080
+      - MY_IP=172.28.5.11
+    depends_on:
+      - service-discovery
+    ports:
+      - "8080:8080"
+    networks:
+      delhi-network:
+        ipv4_address: 172.28.5.11
+
+  service-a:
+    image: service-a:latest # Replace with actual built image name
+    container_name: service-a
+    environment:
+      - EUREKA_SERVER_URL=http://service-discovery:8762/eureka/
+      - SERVER_PORT=8086
+      - MY_IP=172.28.5.12
+    depends_on:
+      - service-discovery
+    ports:
+      - "8086:8086"
+    networks:
+      delhi-network:
+        ipv4_address: 172.28.5.12
+
+  service-a-ins2:
+    image: service-a:latest # Replace with actual built image name
+    container_name: service-a-ins2
+    environment:
+      - EUREKA_SERVER_URL=http://service-discovery:8762/eureka/
+      - SERVER_PORT=8087
+      - MY_IP=172.28.5.16
+    depends_on:
+      - service-discovery
+    ports:
+      - "8087:8087"
+    networks:
+      delhi-network:
+        ipv4_address: 172.28.5.16
+
+  service-b:
+    image: service-b:latest # Replace with actual built image name
+    container_name: service-b
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_SERVER_URL=http://service-discovery:8762/eureka/
+      - SERVER_PORT=8091
+      - MY_IP=172.28.5.13
+    depends_on:
+      - service-discovery
+    ports:
+      - "8091:8091"
+    networks:
+      delhi-network:
+        ipv4_address: 172.28.5.13
+
+  service-b-ins2:
+    image: service-b:latest # Replace with actual built image name
+    container_name: service-b-ins2
+    environment:
+      - EUREKA_SERVER_URL=http://service-discovery:8762/eureka/
+      - SERVER_PORT=8092
+      - MY_IP=172.28.5.15
+    depends_on:
+      - service-discovery
+    ports:
+      - "8092:8092"
+    networks:
+      delhi-network:
+        ipv4_address: 172.28.5.15
+
+
+
+  authorization-service:
+    image: authorization-service:latest # Replace with actual built image name
+    container_name: authorization-service
+    environment:
+      - EUREKA_SERVER_URL=http://service-discovery:8762/eureka/
+      - SERVER_PORT=8075
+      - MY_IP=172.28.5.14
+      - JWT_SECRET=jLKS8fjskfSksl22LdfJKLp4LsdfksksA3vL12A!
+      - JWT_EXPIRATION=3600000
+    depends_on:
+      - service-discovery
+    ports:
+      - "8075:8075"
+    networks:
+      delhi-network:
+        ipv4_address: 172.28.5.14
+
+networks:
+  delhi-network:
+    external: true
